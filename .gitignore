@@ -1,0 +1,29 @@
+# ============================================================
+# Secretos (NUNCA subir estos archivos al repositorio)
+# ============================================================
+.streamlit/secrets.toml
+secrets.toml
+.env
+
+# ============================================================
+# Python
+# ============================================================
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ============================================================
+# Editores y sistema operativo
+# ============================================================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Nota: modelo_mantenimiento.pkl y sensores_planta.csv SÍ deben subirse.

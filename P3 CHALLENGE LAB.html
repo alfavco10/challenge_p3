@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI & ML Challenge Labs • ISOF CLASS: Mantenimiento Predictivo + Groq API</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0d14;
+            --card-bg: #141724;
+            --card-border: #23283b;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            
+            /* Primary Gradient: Violet to Indigo to Blue */
+            --gradient-primary: linear-gradient(135deg, #8b5cf6 0%, #6366f1 50%, #3b82f6 100%);
+            --gradient-btn-hover: linear-gradient(135deg, #7c3aed 0%, #4f46e5 50%, #2563eb 100%);
+            
+            /* High Contrast Accents */
+            --accent-purple: #c084fc;
+            --accent-purple-bg: rgba(192, 132, 252, 0.18);
+            --accent-purple-border: rgba(192, 132, 252, 0.45);
+            
+            --accent-indigo: #818cf8;
+            --accent-blue: #60a5fa;
+            --accent-green: #34d399;
+            --accent-amber: #fbbf24;
+            --accent-red: #f87171;
+            
+            --code-bg: #090b10;
+            --header-bg: #10121d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background-color: var(--header-bg);
+            border-bottom: 1px solid var(--card-border);
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-badge {
+            background: var(--gradient-primary);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.85rem;
+            padding: 6px 16px;
+            border-radius: 20px;
+            letter-spacing: 0.8px;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.35);
+            text-transform: uppercase;
+        }
+
+        .brand-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .control-btn {
+            background: var(--gradient-primary);
+            color: #ffffff;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+        }
+
+        .control-btn:hover {
+            background: var(--gradient-btn-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.45);
+        }
+
+        /* Layout Container */
+        .layout-container {
+            max-width: 980px;
+            margin: 32px auto;
+            padding: 0 20px;
+        }
+
+        /* Header Card */
+        .lab-header-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 34px;
+            margin-bottom: 28px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lab-header-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .lab-badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .lab-badge {
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 6px 16px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-challenge {
+            background: var(--accent-purple-bg);
+            color: var(--accent-purple);
+            border: 1px solid var(--accent-purple-border);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+        }
+
+        .badge-duration {
+            background: rgba(52, 211, 153, 0.15);
+            color: var(--accent-green);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+        }
+
+        .badge-docente {
+            background: rgba(251, 191, 36, 0.15);
+            color: var(--accent-amber);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+        }
+
+        .lab-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 14px;
+            line-height: 1.3;
+        }
+
+        .lab-description {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+
+        /* Step Card */
+        .step-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 26px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .step-number {
+            background: var(--gradient-primary);
+            color: #ffffff;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.35);
+        }
+
+        .step-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        h3 {
+            color: var(--accent-blue);
+            font-size: 1.1rem;
+            margin: 18px 0 10px 0;
+        }
+
+        p {
+            margin-bottom: 14px;
+            color: var(--text-main);
+        }
+
+        ul, ol {
+            margin-left: 24px;
+            margin-bottom: 18px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        /* Specs Cards Grid */
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin: 18px 0;
+        }
+
+        .spec-box {
+            background: #0f121d;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .spec-title {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--accent-purple);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .spec-list {
+            margin-left: 18px;
+            margin-bottom: 0;
+            font-size: 0.92rem;
+            color: var(--text-muted);
+        }
+
+        .spec-list li {
+            margin-bottom: 6px;
+        }
+
+        /* Callout Box */
+        .callout {
+            border-left: 4px solid var(--accent-indigo);
+            background: rgba(99, 102, 241, 0.08);
+            padding: 18px 22px;
+            border-radius: 0 10px 10px 0;
+            margin: 20px 0;
+        }
+
+        .callout-success {
+            border-left-color: var(--accent-green);
+            background: rgba(52, 211, 153, 0.08);
+        }
+
+        .callout-warning {
+            border-left-color: var(--accent-amber);
+            background: rgba(251, 191, 36, 0.08);
+        }
+
+        .callout-danger {
+            border-left-color: var(--accent-red);
+            background: rgba(248, 113, 113, 0.08);
+        }
+
+        /* Code Block */
+        .code-container {
+            background: var(--code-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: #0e1017;
+            padding: 12px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--card-border);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-family: 'Fira Code', monospace;
+        }
+
+        .copy-btn {
+            background: var(--gradient-primary);
+            color: #ffffff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+        }
+
+        .copy-btn:hover {
+            background: var(--gradient-btn-hover);
+            transform: scale(1.02);
+        }
+
+        pre {
+            padding: 20px;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.88rem;
+            color: #e2e8f0;
+            line-height: 1.55;
+        }
+
+        code {
+            font-family: 'Fira Code', monospace;
+            background: rgba(255,255,255,0.08);
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            color: var(--accent-amber);
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            color: inherit;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 18px 0;
+            background: #0f121d;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+        }
+
+        th, td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--card-border);
+            font-size: 0.92rem;
+        }
+
+        th {
+            background: #181c2c;
+            color: var(--accent-purple);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.82rem;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            color: var(--text-main);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .pill-0 { background: rgba(52, 211, 153, 0.15); color: var(--accent-green); }
+        .pill-1 { background: rgba(251, 191, 36, 0.15); color: var(--accent-amber); }
+        .pill-2 { background: rgba(248, 113, 113, 0.15); color: var(--accent-red); }
+    </style>
+</head>
+<body>
+
+<div class="top-bar">
+    <div class="brand-container">
+        <span class="brand-badge">ISOF CLASS</span>
+        <h1 class="brand-title">AI & ML Challenge Labs • Mantenimiento Predictivo + Groq API</h1>
+    </div>
+    <button class="control-btn" id="fullscreenBtn" onclick="toggleFullScreen()">
+        <span id="fullscreenIcon">⛶</span> <span id="fullscreenText">Pantalla Completa</span>
+    </button>
+</div>
+
+<div class="layout-container">
+
+    <!-- Header Card -->
+    <div class="lab-header-card">
+        <div class="lab-badge-row">
+            <span class="lab-badge badge-challenge">🧪 Challenge Lab: Evaluación Autónoma</span>
+            <span class="lab-badge badge-duration">⏱️ Tiempo estimado: 90 min</span>
+            <span class="lab-badge badge-docente">Docente: Dra. Aiblis Susej Herrera Palafox</span>
+        </div>
+        <h1 class="lab-title">Desafío: Sistema Predictivo de Mantenimiento Industrial y Órdenes de Trabajo con IA</h1>
+        <p class="lab-description">
+            En este laboratorio tipo desafío deberás diseñar, entrenar y desplegar de forma <strong>autónoma</strong> una solución completa de Machine Learning e IA Generativa. No contarás con scripts resueltos paso a paso; deberás construir la arquitectura a partir de las especificaciones técnicas y superar la matriz de pruebas de estrés.
+        </p>
+    </div>
+
+    <!-- STEP 1: Reglas, Entorno y Escenario -->
+    <div class="step-card">
+        <div class="step-header">
+            <div class="step-number">1</div>
+            <h2 class="step-title">Escenario del Problema y Configuración de Entorno</h2>
+        </div>
+        <p>Una planta de manufactura automatizada desea prevenir paros no programados en sus líneas de producción mediante telemetría de sensores. Te han contratado para desarrollar un <strong>Sistema Híbrido de Mantenimiento Predictivo</strong> que analice 4 lecturas de maquinaria, clasifique su estado operativo en <strong>3 niveles de severidad</strong> y genere automáticamente una <strong>Orden de Trabajo Técnico</strong> utilizando la API de Groq.</p>
+
+        <div class="callout callout-danger">
+            ⚠️ <strong>Regla del Challenge Lab:</strong> A diferencia de las prácticas guiadas, en este laboratorio <strong>no se entrega código completo</strong>. Deberás estructurar tus propios scripts (<code>entrenar.py</code> y <code>app.py</code>) reutilizando tus conocimientos de <code>pandas</code>, <code>scikit-learn</code>, <code>joblib</code>, <code>streamlit</code> y <code>groq</code>.
+        </div>
+
+        <div class="callout callout-warning">
+            📁 <strong>Configuración Obligatoria del Espacio de Trabajo:</strong>
+            <ul style="margin-top: 8px; margin-bottom: 0;">
+                <li><strong>Carpeta Local (Fuera de OneDrive):</strong> Crea tu carpeta directamente en disco local (ejemplo: <code>C:\Proyectos_ISOF\challenge_ml</code>). No trabajes dentro de carpetas sincronizadas con OneDrive para evitar bloqueos al leer el <code>.csv</code> o exportar el modelo <code>.pkl</code>.</li>
+                <li><strong>Dependencias:</strong> Verifica en la terminal de VS Code que las librerías estén instaladas en tu intérprete activo ejecutando:
+                    <br><code>python -m pip install streamlit groq scikit-learn pandas joblib</code>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- STEP 2: Dataset Base -->
+    <div class="step-card">
+        <div class="step-header">
+            <div class="step-number">2</div>
+            <h2 class="step-title">Dataset Base de Sensores (<code>sensores_planta.csv</code>)</h2>
+        </div>
+        <p>A continuación se proporciona una base inicial de <strong>24 registros</strong> con 4 variables de entrada (<em>features</em>) y una variable objetivo multiclase (<code>estado</code>):</p>
+
+        <ul>
+            <li><span class="status-pill pill-0">0 = Operación Normal</span> Parámetros dentro de rango estable.</li>
+            <li><span class="status-pill pill-1">1 = Mantenimiento Preventivo</span> Desgaste moderado; requiere revisión programada.</li>
+            <li><span class="status-pill pill-2">2 = Fallo Crítico</span> Riesgo inminente de avería; requiere paro inmediato.</li>
+        </ul>
+
+        <div class="code-container">
+            <div class="code-header">
+                <span>sensores_planta.csv (Base inicial de 24 registros)</span>
+                <button class="copy-btn" onclick="copyCode(this)">Copiar Dataset</button>
+            </div>
+            <pre><code>temperatura_c,vibracion_mms,horas_operacion,presion_psi,estado
+62.5,1.8,450,95.0,0
+78.0,4.2,1850,112.5,1
+94.5,7.9,3400,138.0,2
+60.0,1.5,320,92.0,0
+81.2,4.8,2100,118.0,1
+98.0,8.5,3900,145.0,2
+65.0,2.1,680,98.0,0
+76.5,3.9,1650,110.0,1
+91.0,7.2,3150,132.0,2
+58.5,1.2,210,90.5,0
+83.0,5.1,2300,121.0,1
+96.2,8.1,3650,141.5,2
+64.0,1.9,520,96.5,0
+79.5,4.5,1950,115.0,1
+93.0,7.6,3280,135.0,2
+61.5,1.6,410,94.0,0
+77.0,4.0,1720,111.0,1
+99.5,9.1,4100,149.0,2
+63.0,2.0,600,97.0,0
+82.5,4.9,2250,119.5,1
+92.0,7.4,3200,134.0,2
+59.0,1.4,290,91.0,0
+80.0,4.6,2050,116.5,1
+95.0,8.3,3550,140.0,2</code></pre>
+        </div>
+
+        <div class="callout callout-warning">
+            🎯 <strong>Reto de Datos (Requisito 1):</strong> Antes de entrenar, debes ampliar el archivo <code>sensores_planta.csv</code> agregando al menos <strong>6 registros nuevos</strong> coherentes (2 por cada estado) para alcanzar un mínimo de <strong>30 registros</strong> en total. Asegúrate de que ninguna línea quede encerrada entre comillas dobles.
+        </div>
+    </div>
+
+    <!-- STEP 3: Especificaciones del Sistema -->
+    <div class="step-card">
+        <div class="step-header">
+            <div class="step-number">3</div>
+            <h2 class="step-title">Especificaciones Técnicas del Sistema</h2>
+        </div>
+        <p>Tu aplicación debe cumplir con los siguientes 4 módulos arquitectónicos:</p>
+
+        <div class="specs-grid">
+            <div class="spec-box">
+                <div class="spec-title">⚙️ A. Entrenamiento (<code>entrenar.py</code>)</div>
+                <ul class="spec-list">
+                    <li>Leer <code>sensores_planta.csv</code> con <code>pandas</code> y limpiar nulos con <code>dropna()</code>.</li>
+                    <li>Dividir los datos (80% entrenamiento, 20% prueba) con <code>train_test_split</code>.</li>
+                    <li>Entrenar un <code>RandomForestClassifier</code>.</li>
+                    <li>Calcular e imprimir la precisión en consola usando <code>accuracy_score</code> (debe ser <strong>&ge; 0.80</strong>).</li>
+                    <li>Exportar el modelo como <code>modelo_mantenimiento.pkl</code> usando <code>joblib</code>.</li>
+                </ul>
+            </div>
+
+            <div class="spec-box">
+                <div class="spec-title">📊 B. Dashboard Web (<code>app.py</code>)</div>
+                <ul class="spec-list">
+                    <li>Cargar <code>modelo_mantenimiento.pkl</code> usando <code>@st.cache_resource</code>.</li>
+                    <li>Crear 4 controles interactivos en <code>st.sidebar</code> para los sensores.</li>
+                    <li>Mostrar las lecturas actuales mediante tarjetas visuales <code>st.metric</code> en 4 columnas.</li>
+                    <li>Mostrar alertas diferenciadas: <code>st.success</code> (0), <code>st.warning</code> (1) o <code>st.error</code> (2) junto con la probabilidad calculada con <code>predict_proba()</code>.</li>
+                </ul>
+            </div>
+
+            <div class="spec-box">
+                <div class="spec-title">🤖 C. Orden de Trabajo con Groq</div>
+                <ul class="spec-list">
+                    <li>Detectar dinámicamente un modelo de chat activo con <code>client.models.list()</code> para evitar errores 404.</li>
+                    <li>Configurar un <em>System Prompt</em> como <strong>Jefe de Mantenimiento Industrial</strong>.</li>
+                    <li>Si el estado es <code>0</code>, emitir un dictamen breve de monitoreo preventivo.</li>
+                    <li>Si el estado es <code>1</code> o <code>2</code>, generar una <strong>Orden de Trabajo en Markdown</strong> con: Folio, Diagnóstico, 3 Acciones Técnicas y Equipo de Seguridad (EPP).</li>
+                </ul>
+            </div>
+
+            <div class="spec-box">
+                <div class="spec-title">☁️ D. Nube y Seguridad</div>
+                <ul class="spec-list">
+                    <li>Proteger la API Key usando <code>st.secrets["GROQ_API_KEY"]</code> con bloque <code>try/except</code>.</li>
+                    <li>Incluir <code>.gitignore</code> para evitar subir <code>secrets.toml</code>.</li>
+                    <li>Subir <code>sensores_planta.csv</code>, <code>modelo_mantenimiento.pkl</code>, <code>entrenar.py</code>, <code>app.py</code> y <code>requirements.txt</code> a GitHub.</li>
+                    <li>Desplegar en <strong>Streamlit Community Cloud</strong>.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 4: Pistas de Referencia Rápida -->
+    <div class="step-card">
+        <div class="step-header">
+            <div class="step-number">4</div>
+            <h2 class="step-title">Pistas de Referencia Rápida (Sintaxis Clave)</h2>
+        </div>
+        <p>Puedes consultar estos fragmentos de sintaxis para implementar la evaluación de precisión, las tarjetas de métricas y la selección dinámica del modelo de Groq:</p>
+
+        <div class="code-container">
+            <div class="code-header">
+                <span>Referencia 1: Evaluación de precisión en entrenar.py</span>
+                <button class="copy-btn" onclick="copyCode(this)">Copiar Fragmento</button>
+            </div>
+            <pre><code>from sklearn.metrics import accuracy_score
+
+# Después de entrenar con modelo.fit(X_train, y_train):
+y_pred = modelo.predict(X_test)
+precision = accuracy_score(y_test, y_pred)
+print(f"🎯 Precisión del modelo (Accuracy): {precision * 100:.2f}%")</code></pre>
+        </div>
+
+        <div class="code-container">
+            <div class="code-header">
+                <span>Referencia 2: Tarjetas visuales st.metric en columnas (app.py)</span>
+                <button class="copy-btn" onclick="copyCode(this)">Copiar Fragmento</button>
+            </div>
+            <pre><code>col1, col2, col3, col4 = st.columns(4)
+col1.metric("Temperatura", f"{temperatura} °C")
+col2.metric("Vibración", f"{vibracion} mm/s")
+col3.metric("Operación", f"{horas} hrs")
+col4.metric("Presión", f"{presion} PSI")</code></pre>
+        </div>
+
+        <div class="code-container">
+            <div class="code-header">
+                <span>Referencia 3: Detección dinámica de modelo activo en Groq (app.py)</span>
+                <button class="copy-btn" onclick="copyCode(this)">Copiar Fragmento</button>
+            </div>
+            <pre><code>modelos_activos = [
+    m.id for m in client.models.list().data
+    if not any(x in m.id.lower() for x in ["whisper", "guard", "tts", "playai", "embed"])
+]
+modelo_groq = next((m for m in modelos_activos if "llama" in m.lower()), modelos_activos[0])</code></pre>
+        </div>
+    </div>
+
+    <!-- STEP 5: Matriz de Pruebas de Estrés -->
+    <div class="step-card">
+        <div class="step-header">
+            <div class="step-number">5</div>
+            <h2 class="step-title">Matriz de Casos de Prueba (Edge Cases a Superar)</h2>
+        </div>
+        <p>Durante la evaluación, tu aplicación desplegada será sometida a los siguientes 5 escenarios de prueba:</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Escenario de Prueba</th>
+                    <th>Valores de Entrada</th>
+                    <th>Comportamiento Esperado</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>1</strong></td>
+                    <td>Operación Estable</td>
+                    <td>Temp: 60°C, Vib: 1.5, Horas: 300, Presión: 92</td>
+                    <td>Banner verde (<code>st.success</code>), probabilidad alta de estado 0 y dictamen de rutina.</td>
+                </tr>
+                <tr>
+                    <td><strong>2</strong></td>
+                    <td>Desgaste Preventivo</td>
+                    <td>Temp: 80°C, Vib: 4.5, Horas: 2000, Presión: 116</td>
+                    <td>Banner amarillo (<code>st.warning</code>) y Orden de Trabajo preventiva generada por Groq.</td>
+                </tr>
+                <tr>
+                    <td><strong>3</strong></td>
+                    <td>Sobrecarga Crítica</td>
+                    <td>Temp: 98°C, Vib: 8.8, Horas: 4000, Presión: 146</td>
+                    <td>Banner rojo (<code>st.error</code>) y Orden de Trabajo urgente con protocolo de paro y EPP.</td>
+                </tr>
+                <tr>
+                    <td><strong>4</strong></td>
+                    <td>Desacoplamiento</td>
+                    <td>Renombrar <code>sensores_planta.csv</code> al ejecutar <code>app.py</code></td>
+                    <td>La aplicación web sigue funcionando sin errores porque depende únicamente de <code>.pkl</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong>5</strong></td>
+                    <td>Resiliencia de API</td>
+                    <td>Clave de Groq inválida o límite de peticiones</td>
+                    <td>El sistema captura la excepción con <code>try/except</code> y muestra el diagnóstico de ML sin colapsar.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- STEP 6: Rúbrica y Entregables -->
+    <div class="step-card">
+        <div class="step-header">
+            <div class="step-number">6</div>
+            <h2 class="step-title">Entregables y Rúbrica de Evaluación</h2>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Criterio de Evaluación</th>
+                    <th>Peso</th>
+                    <th>Indicador de Cumplimiento</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>1. Pipeline ML y Dataset</strong></td>
+                    <td><strong>30%</strong></td>
+                    <td>CSV ampliado (&ge; 30 filas), limpieza con <code>dropna()</code>, <code>accuracy_score &ge; 80%</code> y archivo <code>.pkl</code> exportado.</td>
+                </tr>
+                <tr>
+                    <td><strong>2. Interfaz y Visualización</strong></td>
+                    <td><strong>25%</strong></td>
+                    <td>Uso correcto de <code>st.metric</code>, controles laterales, alertas multiclase y probabilidades con <code>predict_proba()</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong>3. Integración con Groq API</strong></td>
+                    <td><strong>25%</strong></td>
+                    <td>Detección dinámica de modelo activo y generación estructurada de Órdenes de Trabajo según el diagnóstico.</td>
+                </tr>
+                <tr>
+                    <td><strong>4. Despliegue Cloud y Seguridad</strong></td>
+                    <td><strong>20%</strong></td>
+                    <td>URL pública funcional en Streamlit Cloud, repositorio limpio en GitHub y uso seguro de <code>st.secrets</code>.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="callout callout-success">
+            📦 <strong>Evidencias a subir en plataforma:</strong>
+            <ol style="margin-top: 8px; margin-bottom: 0;">
+                <li>Enlace público de la aplicación desplegada en <strong>Streamlit Community Cloud</strong>.</li>
+                <li>Enlace al repositorio de <strong>GitHub</strong> con todos los archivos del proyecto.</li>
+                <li>Captura de pantalla de la terminal mostrando el <code>Accuracy</code> obtenido al ejecutar <code>entrenar.py</code> y una captura de la Orden de Trabajo generada en la app.</li>
+            </ol>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function copyCode(button) {
+        const container = button.closest('.code-container');
+        const codeText = container.querySelector('pre code').innerText;
+
+        navigator.clipboard.writeText(codeText).then(() => {
+            const originalText = button.innerText;
+            button.innerText = '¡Copiado!';
+            button.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+            setTimeout(() => {
+                button.innerText = originalText;
+                button.style.background = 'linear-gradient(135deg, #8b5cf6 0%, #6366f1 50%, #3b82f6 100%)';
+            }, 2000);
+        }).catch(err => {
+            console.error('Error al copiar el código: ', err);
+        });
+    }
+
+    function toggleFullScreen() {
+        const btnText = document.getElementById('fullscreenText');
+        const btnIcon = document.getElementById('fullscreenIcon');
+
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().then(() => {
+                btnText.innerText = 'Salir de Pantalla Completa';
+                btnIcon.innerText = '🗗';
+            }).catch(err => {
+                console.error(`Error de pantalla completa: ${err.message}`);
+            });
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen().then(() => {
+                    btnText.innerText = 'Pantalla Completa';
+                    btnIcon.innerText = '⛶';
+                });
+            }
+        }
+    }
+</script>
+
+</body>
+</html>

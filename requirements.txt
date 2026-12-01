@@ -1,0 +1,6 @@
+streamlit>=1.32
+groq>=0.9
+# Misma versión usada para entrenar y exportar el .pkl (evita InconsistentVersionWarning)
+scikit-learn==1.9.1
+pandas>=2.0
+joblib>=1.3
