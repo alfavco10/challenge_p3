@@ -1,5 +1,7 @@
 # 🏭 Challenge Lab P3 — Mantenimiento Predictivo Industrial + Groq API
 
+**Repositorio:** <https://github.com/alfavco10/challenge_p3>
+
 Solución completa del laboratorio **ISOF CLASS**: clasificación de estado de maquinaria
 con Machine Learning (RandomForest) y generación automática de Órdenes de Trabajo con
 IA Generativa (Groq).
